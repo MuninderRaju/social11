@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="te">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TET Paper-2 Social Civics - Part 11</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'Segoe UI', Arial, sans-serif; background: #f3e5f5; padding: 20px; line-height: 1.6; }
+        .container { max-width: 900px; margin: 0 auto; background: white; border-radius: 15px; box-shadow: 0 10px 30px rgba(0,0,0,0.1); overflow: hidden; }
+        .header { background: linear-gradient(135deg, #4a148c, #7b1fa2); color: white; padding: 25px; text-align: center; }
+        .timer-bar { background: #e1bee7; padding: 15px; display: flex; justify-content: space-between; align-items: center; border-bottom: 2px solid #ce93d8; position: sticky; top: 0; z-index: 100; }
+        .quiz-body { padding: 25px; }
+        .question-card { margin-bottom: 30px; padding: 20px; border: 1px solid #eee; border-radius: 10px; background: #fff; border-left: 5px solid #4a148c; }
+        .question-text { font-size: 1.1rem; font-weight: 600; margin-bottom: 15px; color: #333; }
+        .option-item label { display: block; padding: 12px; border: 1px solid #ddd; border-radius: 8px; cursor: pointer; transition: 0.3s; margin-bottom: 10px; }
+        .option-item label:hover { background: #f3e5f5; border-color: #4a148c; }
+        #submit-btn { width: 100%; padding: 15px; background: #4a148c; color: white; border: none; border-radius: 8px; font-size: 1.2rem; cursor: pointer; font-weight: bold; }
+        #result-section { display: none; padding: 30px; text-align: center; }
+        .score-circle { width: 150px; height: 150px; border-radius: 50%; background: #4a148c; color: white; display: flex; align-items: center; justify-content: center; font-size: 2.2rem; margin: 20px auto; font-weight: bold; }
+        .review-card { padding: 20px; margin-bottom: 20px; border-radius: 10px; text-align: left; border: 1px solid #ddd; }
+        .correct-card { border-left: 5px solid #28a745; background: #f4fff6; }
+        .wrong-card { border-left: 5px solid #dc3545; background: #fff5f5; }
+        .footer { background: #333; color: white; padding: 20px; text-align: center; font-size: 0.9rem; }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <div class="header">
+        <h1>TET Paper-2: Social Studies (Civics)</h1>
+        <p>Part 11: కేంద్ర & రాష్ట్ర ప్రభుత్వాలు - స్థానిక సంస్థలు</p>
+    </div>
+
+    <div class="timer-bar">
+        <div id="timer" style="font-weight: bold; color: #4a148c; font-size: 1.2rem;">Time: 30:00</div>
+        <div id="q-counter">ప్రశ్నలు: 30</div>
+    </div>
+
+    <div class="quiz-body" id="quiz-area">
+        <form id="quizForm">
+            <div id="questions-container"></div>
+            <button type="button" id="submit-btn" onclick="submitQuiz()">Submit Results / ఫలితాలు</button>
+        </form>
+    </div>
+
+    <div id="result-section">
+        <h2 style="color: #4a148c;">Civics Part 11 Completed!</h2>
+        <div class="score-circle" id="score-val">0%</div>
+        <p id="marks-summary" style="margin-bottom: 20px; font-size: 1.2rem;"></p>
+        <div id="review-container"></div>
+        <button onclick="location.reload()" style="padding: 10px 20px; cursor:pointer; background:#333; color:white; border:none; border-radius:5px;">Restart Quiz</button>
+    </div>
+
+    <div class="footer">
+        <p><strong>Prepared by: A Muninder Raju</strong></p>
+    </div>
+</div>
+
+<script>
+    const questions = [
+        { q: "భారతదేశ ప్రథమ పౌరుడు ఎవరు? | Who is the first citizen of India?", options: ["ప్రధానమంత్రి", "రాష్ట్రపతి | President", "సుప్రీంకోర్టు ప్రధాన న్యాయమూర్తి", "లోక్‌సభ స్పీకర్"], correct: 1 },
+        { q: "లోక్‌సభ సభ్యుల గరిష్ట సంఖ్య ఎంత? | What is the maximum strength of Lok Sabha?", options: ["250", "500", "552 | 552", "545"], correct: 2 },
+        { q: "రాజ్యసభ సభ్యుని పదవీ కాలం ఎంత? | What is the tenure of a Rajya Sabha member?", options: ["5 ఏళ్లు", "6 ఏళ్లు | 6 years", "4 ఏళ్లు", "శాశ్వతం"], correct: 1 },
+        { q: "రాష్ట్రపతిని ఎవరు ఎన్నుకుంటారు? | Who elects the President of India?", options: ["ప్రజలు నేరుగా", "ఎలక్టోరల్ కాలేజ్ | Electoral College", "పార్లమెంట్ సభ్యులు మాత్రమే", "ప్రధానమంత్రి"], correct: 1 },
+        { q: "భారత సైన్యానికి సర్వ సైన్యాధ్యక్షుడు (Supreme Commander) ఎవరు?", options: ["రక్షణ మంత్రి", "ప్రధానమంత్రి", "రాష్ట్రపతి | President", "చీఫ్ ఆఫ్ డిఫెన్స్ స్టాఫ్"], correct: 2 },
+        { q: "రాష్ట్ర ప్రభుత్వానికి రాజ్యాంగబద్ధమైన అధిపతి ఎవరు? | Constitutional head of a State government?", options: ["ముఖ్యమంత్రి", "గవర్నర్ | Governor", "హైకోర్టు ప్రధాన న్యాయమూర్తి", "స్పీకర్"], correct: 1 },
+        { q: "ముఖ్యమంత్రిని ఎవరు నియమిస్తారు? | Who appoints the Chief Minister?", options: ["రాష్ట్రపతి", "ప్రజలు", "గవర్నర్ | Governor", "ప్రధానమంత్రి"], correct: 2 },
+        { q: "లోక్‌సభకు అధ్యక్షత వహించేది ఎవరు? | Who presides over the Lok Sabha?", options: ["రాష్ట్రపతి", "ఉపరాష్ట్రపతి", "స్పీకర్ | Speaker", "ప్రధానమంత్రి"], correct: 2 },
+        { q: "రాజ్యసభకు ఎక్స్-అఫీషియో చైర్మన్ ఎవరు? | Who is the ex-officio Chairman of Rajya Sabha?", options: ["రాష్ట్రపతి", "ఉపరాష్ట్రపతి | Vice President", "ప్రధాని", "స్పీకర్"], correct: 1 },
+        { q: "స్థానిక సంస్థలలో మహిళలకు ఎన్ని వంతు రిజర్వేషన్లు కల్పించారు (73వ సవరణ ప్రకారం)?", options: ["1/2", "1/3 | 1/3 (minimum)", "1/4", "10%"], correct: 1 },
+        { q: "పంచాయతీ రాజ్ వ్యవస్థను సూచించిన కమిటీ ఏది? | Which committee suggested the Panchayat Raj system?", options: ["బల్వంత్ రాయ్ మెహతా కమిటీ | Balwant Rai Mehta", "అశోక్ మెహతా కమిటీ", "సర్కారియా కమిషన్", "మండల్ కమిషన్"], correct: 0 },
+        { q: "రాష్ట్రపతి రాజ్యసభకు ఎంతమంది సభ్యులను నామినేట్ చేస్తారు?", options: ["2", "10", "12 | 12", "15"], correct: 2 },
+        { q: "పార్లమెంట్ లోని ఎగువ సభ ఏది? | Which is the Upper House of Parliament?", options: ["లోక్‌సభ", "రాజ్యసభ | Rajya Sabha", "విధాన సభ", "విధాన పరిషత్"], correct: 1 },
+        { q: "గవర్నర్ కావడానికి కావలసిన కనీస వయస్సు ఎంత? | Minimum age to become a Governor?", options: ["25 ఏళ్లు", "30 ఏళ్లు", "35 ఏళ్లు | 35 years", "18 ఏళ్లు"], correct: 2 },
+        { q: "మున్సిపల్ కార్పొరేషన్ కు రాజకీయ అధిపతి ఎవరు? | Political head of a Municipal Corporation?", options: ["మున్సిపల్ కమిషనర్", "మేయర్ | Mayor", "కలెక్టర్", "మున్సిపల్ చైర్మన్"], correct: 1 },
+        { q: "గ్రామ పంచాయతీకి కార్యనిర్వహణ అధికారి ఎవరు? | Executive officer of a Gram Panchayat?", options: ["సర్పంచ్", "పంచాయతీ కార్యదర్శి | Panchayat Secretary", "MRO", "MDO"], correct: 1 },
+        { q: "పార్లమెంట్ అంటే ఎవరు? | Who constitutes the Parliament?", options: ["లోక్‌సభ, రాజ్యసభ", "రాష్ట్రపతి, లోక్‌సభ, రాజ్యసభ | President, LS & RS", "ప్రధాని, ఎంపీలు", "సుప్రీంకోర్టు, పార్లమెంట్"], correct: 1 },
+        { q: "రాష్ట్రపతి పదవి ఖాళీగా ఉన్నప్పుడు ఆ బాధ్యతలను ఎవరు నిర్వహిస్తారు?", options: ["ప్రధానమంత్రి", "ఉపరాష్ట్రపతి | Vice President", "లోక్‌సభ స్పీకర్", "సుప్రీంకోర్టు ప్రధాన న్యాయమూర్తి"], correct: 1 },
+        { q: "భారత ప్రధానమంత్రిని ఎవరు నియమిస్తారు? | Who appoints the PM of India?", options: ["ప్రజలు", "రాష్ట్రపతి | President", "లోక్‌సభ", "రాజ్యసభ"], correct: 1 },
+        { q: "బడ్జెట్ ను పార్లమెంట్ లో ప్రవేశపెట్టే మంత్రి ఎవరు? | Who introduces the budget in Parliament?", options: ["ప్రధానమంత్రి", "ఆర్థిక మంత్రి | Finance Minister", "రక్షణ మంత్రి", "గృహ మంత్రి"], correct: 1 },
+        { q: "విధాన సభ (Assembly) సభ్యుని పదవీ కాలం ఎంత? | Tenure of an MLA?", options: ["4 ఏళ్లు", "5 ఏళ్లు | 5 years", "6 ఏళ్లు", "2 ఏళ్లు"], correct: 1 },
+        { q: "మొట్టమొదట పంచాయతీ రాజ్ వ్యవస్థను అమలు చేసిన రాష్ట్రం ఏది?", options: ["ఆంధ్రప్రదేశ్", "రాజస్థాన్ | Rajasthan", "గుజరాత్", "మధ్యప్రదేశ్"], correct: 1 },
+        { q: "గ్రామ సభకు ఎవరు అధ్యక్షత వహిస్తారు? | Who presides over the Gram Sabha?", options: ["వార్డు మెంబర్", "సర్పంచ్ | Sarpanch", "కలెక్టర్", "VRO"], correct: 1 },
+        { q: "కేంద్ర పాలిత ప్రాంతాలను (Union Territories) ఎవరు పాలిస్తారు?", options: ["ముఖ్యమంత్రి", "రాష్ట్రపతి (లెఫ్టినెంట్ గవర్నర్ ద్వారా) | President", "ప్రధానమంత్రి", "గవర్నర్"], correct: 1 },
+        { q: "జిల్లా పరిషత్ కు రాజకీయ అధిపతి ఎవరు? | Political head of Zilla Parishad?", options: ["జిల్లా కలెక్టర్", "Z.P. చైర్మన్ | ZP Chairman", "CEO", "ముఖ్యమంత్రి"], correct: 1 },
+        { q: "ఓటు వేయడానికి కావలసిన కనీస వయస్సు ఎంత? | Minimum age for voting?", options: ["16 ఏళ్లు", "18 ఏళ్లు | 18 years", "21 ఏళ్లు", "25 ఏళ్లు"], correct: 1 },
+        { q: "భారత రాజ్యాంగంలోని 74వ సవరణ దేనికి సంబంధించింది?", options: ["పంచాయతీ రాజ్", "నగరపాలక సంస్థలు | Municipalities", "ప్రాథమిక హక్కులు", "భాషలు"], correct: 1 },
+        { q: "సుప్రీంకోర్టు న్యాయమూర్తుల పదవీ విరమణ వయస్సు ఎంత?", options: ["60 ఏళ్లు", "62 ఏళ్లు", "65 ఏళ్లు | 65 years", "70 ఏళ్లు"], correct: 2 },
+        { q: "మనీ బిల్లు (Money Bill) ను మొదట ఏ సభలో ప్రవేశపెట్టాలి?", options: ["రాజ్యసభ", "లోక్‌సభ | Lok Sabha", "ఏ సభలోనైనా", "విధాన పరిషత్"], correct: 1 },
+        { q: "రాష్ట్రపతి మీద 'అభిశంసన తీర్మానం' (Impeachment) ఏ ఆర్టికల్ ప్రకారం చేస్తారు?", options: ["ఆర్టికల్ 52", "ఆర్టికల్ 61 | Article 61", "ఆర్టికల్ 72", "ఆర్టికల్ 356"], correct: 1 }
+    ];
+
+    function renderQuestions() {
+        const container = document.getElementById('questions-container');
+        questions.forEach((q, index) => {
+            let optionsHtml = q.options.map((opt, i) => `
+                <div class="option-item">
+                    <label><input type="radio" name="q${index}" value="${i}"> ${opt}</label>
+                </div>
+            `).join('');
+            container.innerHTML += `<div class="question-card"><div class="question-text">${index + 1}. ${q.q}</div>${optionsHtml}</div>`;
+        });
+    }
+
+    function submitQuiz() {
+        let score = 0;
+        let reviewHtml = "";
+        questions.forEach((q, index) => {
+            const selected = document.querySelector(`input[name="q${index}"]:checked`);
+            const userAns = selected ? parseInt(selected.value) : -1;
+            const isCorrect = userAns === q.correct;
+            if (isCorrect) score++;
+            reviewHtml += `<div class="review-card ${isCorrect ? 'correct-card' : 'wrong-card'}">
+                <p><strong>Q ${index + 1}:</strong> ${q.q}</p>
+                <p>మీ సమాధానం: ${userAns === -1 ? 'గుర్తించలేదు' : q.options[userAns]}</p>
+                ${!isCorrect ? `<p style="color:green; font-weight:bold;">సరైన సమాధానం: ${q.options[q.correct]}</p>` : ''}
+            </div>`;
+        });
+        document.getElementById('quiz-area').style.display = 'none';
+        document.getElementById('result-section').style.display = 'block';
+        document.getElementById('score-val').innerText = `${((score/30)*100).toFixed(1)}%`;
+        document.getElementById('marks-summary').innerText = `మీరు 30 కి ${score} మార్కులు సాధించారు.`;
+        document.getElementById('review-container').innerHTML = reviewHtml;
+        window.scrollTo(0,0);
+    }
+
+    window.onload = renderQuestions;
+</script>
+</body>
+</html>
